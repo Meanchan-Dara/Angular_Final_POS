@@ -1,0 +1,10 @@
+<span
+  class="flex size-13 shrink-0 items-center justify-center rounded-2xl"
+  [class]="strong() ? 'bg-white/15' : 'bg-primary-soft text-primary'"
+>
+  <app-icon [name]="icon()" [size]="26" />
+</span>
+<div class="min-w-0">
+  <p class="text-sm" [class.text-muted]="!strong()">{{ label() }}</p>
+  <p class="text-2xl leading-tight font-bold tabular-nums">{{ value() }}</p>
+</div>

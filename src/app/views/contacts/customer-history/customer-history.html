@@ -1,0 +1,59 @@
+<app-modal
+  [size]="receipt() ? 'sm' : 'md'"
+  [heading]="receipt()?.sale?.invoiceNo ?? 'ប្រវត្តិទិញ៖ ' + customer().name"
+  (closed)="closed.emit()"
+>
+  @if (receipt(); as r) {
+    <div class="p-5">
+      <app-receipt #paper [sale]="r.sale" [rate]="r.rate" />
+    </div>
+    <div class="border-line bg-surface sticky bottom-0 flex gap-2 border-t px-5 py-3">
+      <button type="button" class="btn btn-outline flex-1" (click)="receipt.set(null)">
+        <app-icon name="left" [size]="18" /> ត្រឡប់ក្រោយ
+      </button>
+      <button type="button" class="btn btn-primary flex-1" (click)="paper.print()">
+        <app-icon name="printer" [size]="18" /> បោះពុម្ព
+      </button>
+    </div>
+  } @else {
+    <div class="p-5">
+      @if (!seesAllSales()) {
+        <p class="text-muted mb-3 text-sm">បង្ហាញតែវិក្កយបត្រដែលអ្នកបានលក់។</p>
+      }
+      <app-list-state
+        [error]="list.error()"
+        [loading]="list.loading()"
+        [empty]="list.items().length === 0"
+        emptyText="មិនទាន់មានការទិញ"
+        (retry)="list.reload()"
+      />
+      @if (list.items().length > 0) {
+        <ul class="divide-line border-line divide-y overflow-hidden rounded-2xl border">
+          @for (sale of list.items(); track sale.id) {
+            <li>
+              <button
+                type="button"
+                class="hover:bg-canvas flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm"
+                (click)="open(sale)"
+              >
+                <span class="min-w-0">
+                  <span class="block font-medium">{{ sale.invoiceNo }}</span>
+                  <span class="text-muted block tabular-nums">
+                    {{ sale.saleDate | date: 'dd/MM/yyyy HH:mm' }} · {{ sale.itemCount }} មុខ
+                  </span>
+                </span>
+                <span class="flex shrink-0 flex-col items-end gap-1">
+                  <span class="font-medium tabular-nums">{{ sale.totalAmount | usd }}</span>
+                  @if (sale.status === 'Cancelled') {
+                    <span class="badge badge-danger">{{ statusLabels[sale.status] }}</span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <app-pagination [list]="list" />
+    </div>
+  }
+</app-modal>

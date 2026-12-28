@@ -1,0 +1,151 @@
+<app-modal size="lg" heading="បញ្ចូលស្តុក" [locked]="saving()" (closed)="closed.emit()">
+  <div class="space-y-4 p-5">
+    <div class="sm:max-w-xs">
+      <label class="field-label" for="supplier">អ្នកផ្គត់ផ្គង់</label>
+      <select
+        id="supplier"
+        class="input"
+        [ngModel]="supplierId()"
+        (ngModelChange)="supplierId.set($event)"
+      >
+        <option [ngValue]="0" disabled>ជ្រើសរើសអ្នកផ្គត់ផ្គង់</option>
+        @for (supplier of activeSuppliers(); track supplier.id) {
+          <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+        }
+      </select>
+      @if (activeSuppliers().length === 0) {
+        <p class="text-muted mt-1 text-sm">សូមបន្ថែមអ្នកផ្គត់ផ្គង់ជាមុនសិន។</p>
+      }
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-[17rem_1fr]">
+      <div class="space-y-2">
+        <label class="field-label" for="product-search">ជ្រើសរើសទំនិញ</label>
+        <input
+          id="product-search"
+          type="search"
+          class="input"
+          placeholder="ស្កេនបាកូដ ឬស្វែងរកឈ្មោះ"
+          autocomplete="off"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event); products.searchLater()"
+          (keydown.enter)="scan()"
+        />
+        <app-list-state
+          [error]="products.error()"
+          [loading]="products.loading()"
+          [empty]="products.items().length === 0"
+          emptyText="រកមិនឃើញទំនិញ"
+          (retry)="products.reload()"
+        />
+        @if (products.items().length > 0) {
+          <ul class="divide-line border-line divide-y overflow-hidden rounded-2xl border">
+            @for (product of products.items(); track product.id) {
+              <li>
+                <button
+                  type="button"
+                  class="hover:bg-canvas flex min-h-10 w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-sm"
+                  (click)="add(product)"
+                >
+                  <span class="min-w-0">{{ product.name }}</span>
+                  <span
+                    class="text-xs whitespace-nowrap tabular-nums"
+                    [class]="product.isLowStock ? 'text-warn' : 'text-muted'"
+                    >សល់ {{ product.qtyInStock }}</span
+                  >
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div>
+        <p class="field-label">ទំនិញដែលចូល</p>
+        @if (lines().length === 0) {
+          <p
+            class="text-muted border-line rounded-2xl border border-dashed px-4 py-12 text-center text-sm"
+          >
+            ចុចលើទំនិញនៅក្នុងបញ្ជី ដើម្បីបន្ថែម
+          </p>
+        } @else {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ទំនិញ</th>
+                  <th class="num">ចំនួន</th>
+                  <th class="num">ថ្លៃដើម ($)</th>
+                  <th class="num">សរុប</th>
+                  <th><span class="sr-only">ដកចេញ</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of lines(); track line.product.id) {
+                  <tr>
+                    <td>{{ line.product.name }}</td>
+                    <td class="num">
+                      <input
+                        type="number"
+                        class="input ml-auto w-20 text-right"
+                        min="1"
+                        step="1"
+                        [class.border-danger]="!qtyIsValid(line)"
+                        [attr.aria-label]="'ចំនួន ' + line.product.name"
+                        [ngModel]="line.qty"
+                        (ngModelChange)="update(line, { qty: $event })"
+                      />
+                    </td>
+                    <td class="num">
+                      <input
+                        type="number"
+                        class="input ml-auto w-24 text-right"
+                        min="0"
+                        step="0.01"
+                        [class.border-danger]="!costIsValid(line)"
+                        [attr.aria-label]="'ថ្លៃដើម ' + line.product.name"
+                        [ngModel]="line.cost"
+                        (ngModelChange)="update(line, { cost: $event })"
+                      />
+                    </td>
+                    <td class="num">{{ (line.qty ?? 0) * (line.cost ?? 0) | usd }}</td>
+                    <td class="actions">
+                      <button
+                        type="button"
+                        class="btn-icon"
+                        [attr.aria-label]="'ដក ' + line.product.name + ' ចេញ'"
+                        (click)="remove(line)"
+                      >
+                        <app-icon name="close" [size]="18" />
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="text-muted mt-2 text-sm">ថ្លៃដើមថ្មីនឹងជំនួសថ្លៃដើមចាស់របស់ទំនិញ។</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="border-line bg-surface sticky bottom-0 mt-auto border-t px-5 py-3">
+    @if (error()) {
+      <p class="alert-error mb-3" role="alert">{{ error() }}</p>
+    }
+    <div class="flex items-center justify-between gap-3">
+      <p class="text-sm">
+        សរុប <span class="ml-1 text-lg font-semibold tabular-nums">{{ total() | usd }}</span>
+      </p>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!isValid() || saving()"
+        (click)="save()"
+      >
+        {{ saving() ? 'កំពុងរក្សាទុក…' : 'បញ្ចូលស្តុក' }}
+      </button>
+    </div>
+  </div>
+</app-modal>

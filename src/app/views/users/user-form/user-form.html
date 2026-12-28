@@ -1,0 +1,100 @@
+@let c = form.controls;
+<app-modal
+  size="sm"
+  [heading]="user() ? 'កែអ្នកប្រើប្រាស់' : 'បន្ថែមអ្នកប្រើប្រាស់'"
+  [locked]="saving()"
+  (closed)="closed.emit()"
+>
+  <form class="space-y-4 p-5" autocomplete="off" [formGroup]="form" (ngSubmit)="save()">
+    <div>
+      <label class="field-label" for="user-name">ឈ្មោះអ្នកប្រើ</label>
+      <input
+        id="user-name"
+        class="input"
+        autofocus
+        maxlength="50"
+        autocomplete="off"
+        autocapitalize="none"
+        formControlName="userName"
+      />
+      @if (c.userName.invalid && c.userName.touched) {
+        <p class="field-error">ឈ្មោះអ្នកប្រើត្រូវមានយ៉ាងតិច 3 តួ។</p>
+      }
+    </div>
+    @if (!user()) {
+      <div>
+        <label class="field-label" for="user-password">ពាក្យសម្ងាត់</label>
+        <input
+          id="user-password"
+          type="password"
+          class="input"
+          maxlength="100"
+          autocomplete="new-password"
+          formControlName="password"
+        />
+        @if (c.password.invalid && c.password.touched) {
+          <p class="field-error">ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច 8 តួ។</p>
+        }
+      </div>
+    }
+    <div>
+      <label class="field-label" for="user-email">អ៊ីមែល (មិនចាំបាច់)</label>
+      <input
+        id="user-email"
+        type="email"
+        class="input"
+        maxlength="150"
+        autocomplete="off"
+        formControlName="email"
+      />
+      @if (c.email.invalid && c.email.touched) {
+        <p class="field-error">អ៊ីមែលមិនត្រឹមត្រូវ។</p>
+      }
+    </div>
+    <div>
+      <label class="field-label" for="user-gender">ភេទ</label>
+      <select id="user-gender" class="input" formControlName="gender">
+        <option value="">មិនបញ្ជាក់</option>
+        @for (gender of genders; track gender) {
+          <option [value]="gender">{{ genderLabels[gender] }}</option>
+        }
+      </select>
+    </div>
+    <fieldset>
+      <legend class="field-label">តួនាទី</legend>
+      <div class="space-y-1">
+        @for (role of roles; track role) {
+          <label class="flex min-h-8 items-center gap-2 text-sm">
+            <!-- The backend does not let Admins remove their own Admin role -->
+            <input
+              name="role"
+              class="checkbox"
+              [type]="user() ? 'checkbox' : 'radio'"
+              [checked]="selectedRoles().includes(role)"
+              [disabled]="isMe() && role === 'Admin'"
+              (change)="toggleRole(role)"
+            />
+            {{ roleLabels[role] }}
+          </label>
+        }
+      </div>
+      @if (selectedRoles().length === 0) {
+        <p class="field-error">សូមជ្រើសរើសតួនាទីយ៉ាងតិចមួយ។</p>
+      }
+    </fieldset>
+    @if (user() && !isMe()) {
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" class="checkbox" formControlName="isActive" /> អនុញ្ញាតឱ្យចូលប្រើ
+      </label>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+    <div class="flex justify-end gap-2">
+      <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="closed.emit()">
+        បោះបង់
+      </button>
+      <button class="btn btn-primary" [disabled]="saving()">រក្សាទុក</button>
+    </div>
+  </form>
+</app-modal>

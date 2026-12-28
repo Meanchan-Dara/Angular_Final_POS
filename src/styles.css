@@ -1,3 +1,202 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+@import '@fontsource-variable/kantumruy-pro';
+
+/* ---------- Design tokens: change a colour here and it changes everywhere ---------- */
+@theme {
+  --font-sans: 'Kantumruy Pro Variable', 'Khmer OS Siemreap', 'Leelawadee UI', sans-serif;
+
+  --color-canvas: #f0f6f4;
+  --color-surface: #ffffff;
+  --color-ink: #14211d;
+  --color-muted: #566660;
+  --color-line: #dde8e3;
+
+  --color-primary: #0b6b57;
+  --color-primary-dark: #085445;
+  --color-primary-soft: #dcefe8;
+
+  --color-warn: #8f5600;
+  --color-warn-soft: #fdefd0;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe5e3;
+
+  /* The second brand colour: riel, and the most important button on a green panel */
+  --color-gold: #ffd97a;
+
+  --shadow-soft: 0 1px 2px rgb(7 82 67 / 0.05), 0 12px 28px -18px rgb(7 82 67 / 0.28);
+  --shadow-lift: 0 16px 32px -16px rgb(7 82 67 / 0.4);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    /* Khmer has marks above and below the letters, so lines need more room */
+    line-height: 1.7;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(86 102 96 / 0.35) transparent;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-1.5 text-sm font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-primary text-white shadow-[0_8px_16px_-8px_rgb(11_107_87/0.6)] hover:not-disabled:brightness-110;
+    background-image: linear-gradient(100deg, #0b6b57, #12876c);
+  }
+  .btn-outline {
+    @apply border-line bg-surface text-ink hover:not-disabled:bg-canvas border;
+  }
+  .btn-gold {
+    @apply bg-gold text-ink hover:not-disabled:brightness-105;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:not-disabled:brightness-90;
+  }
+  .btn-icon {
+    @apply text-muted hover:not-disabled:bg-canvas hover:not-disabled:text-ink inline-flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .field-label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .input {
+    @apply border-line bg-surface text-ink placeholder:text-muted/80 focus:border-primary focus:ring-primary/20 disabled:bg-canvas block min-h-11 w-full rounded-xl border px-3.5 py-1.5 text-sm outline-none focus:ring-3;
+  }
+  .input.ng-invalid.ng-touched,
+  .ng-submitted .input.ng-invalid {
+    @apply border-danger;
+  }
+  /* The login page is quiet until the user presses the button */
+  .check-on-submit:not(.ng-submitted) .input.ng-invalid:not(:focus) {
+    @apply border-line;
+  }
+  .field-error {
+    @apply text-danger mt-1 text-sm;
+  }
+  .checkbox {
+    @apply accent-primary size-5 shrink-0;
+  }
+
+  /* The green of the login page. Text on it is white. */
+  .brand-surface {
+    @apply text-white;
+    background: linear-gradient(135deg, #0d8068 0%, #0a6451 50%, #075243 100%);
+  }
+  .brand-surface * {
+    scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+  }
+  .page-light {
+    background:
+      radial-gradient(circle at 8% 0%, #d3f3e8, transparent 34%),
+      radial-gradient(circle at 100% 100%, #fdf0d2, transparent 32%), var(--color-canvas);
+  }
+
+  .page {
+    @apply mx-auto max-w-7xl p-4 pb-10 lg:px-7 lg:py-6;
+  }
+  .page-header {
+    @apply mb-5 flex flex-wrap items-center justify-between gap-3;
+  }
+  .page-title {
+    @apply text-2xl font-bold;
+  }
+  .filters {
+    @apply mb-4 flex flex-wrap items-center gap-2;
+  }
+
+  .panel {
+    @apply bg-surface shadow-soft relative rounded-3xl;
+  }
+
+  .table-wrap {
+    /* relative: keeps the hidden (sr-only) column titles inside, so a phone page does not get wider */
+    @apply bg-surface shadow-soft relative overflow-x-auto rounded-3xl;
+  }
+  .data-table {
+    @apply w-full text-sm;
+  }
+  .data-table th {
+    @apply border-line text-muted border-b px-5 py-3.5 text-left font-medium whitespace-nowrap;
+  }
+  .data-table td {
+    @apply border-line border-b px-5 py-3;
+  }
+  .data-table tbody tr {
+    @apply transition-colors hover:bg-canvas/70;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table .num {
+    @apply text-right whitespace-nowrap tabular-nums;
+  }
+  .data-table .actions {
+    @apply w-px py-1.5 text-right whitespace-nowrap;
+  }
+
+  .badge {
+    @apply bg-canvas text-muted inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+  }
+  .badge-ok {
+    @apply bg-primary-soft text-primary-dark;
+  }
+  .badge-warn {
+    @apply bg-warn-soft text-warn;
+  }
+  .badge-danger {
+    @apply bg-danger-soft text-danger;
+  }
+
+  .alert-error {
+    @apply bg-danger-soft text-danger rounded-2xl px-4 py-2.5 text-sm;
+  }
+}
+
+/* ---------- Printing: only the receipt, see components/receipt ---------- */
+#print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  body {
+    background: white;
+  }
+  body.printing-receipt > *:not(#print-root) {
+    display: none !important;
+  }
+  body.printing-receipt #print-root {
+    display: block;
+    width: 72mm;
+    color: black;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,106 @@
+<main class="page-light flex min-h-dvh items-center justify-center p-4 sm:p-8">
+  <div
+    class="bg-surface grid w-full max-w-md overflow-hidden rounded-[2rem] shadow-[0_30px_80px_-30px_rgb(7_82_67/0.45)] lg:max-w-6xl lg:rounded-[2.75rem] lg:grid-cols-[1.05fr_1fr] lg:p-3"
+  >
+    <!-- ==================== Brand ==================== -->
+    <section
+      class="brand relative flex items-center overflow-hidden px-6 text-white lg:min-h-[min(42rem,calc(100dvh-5.5rem))] lg:flex-col lg:items-stretch lg:rounded-[2rem] lg:p-10"
+    >
+      <div class="flex-1 py-6 lg:flex-none lg:py-0">
+        <h1 class="flex items-center gap-3 text-xl font-bold lg:text-2xl">
+          <span
+            class="text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white"
+          >
+            <app-icon name="bag" [size]="24" />
+          </span>
+          {{ shop.name }}
+        </h1>
+        <p class="mt-8 hidden text-4xl leading-normal font-semibold lg:block">
+          លក់លឿន គិតលុយត្រូវ<br />គ្រប់គ្រងហាងងាយ
+        </p>
+      </div>
+      <app-grocery-bag
+        class="float -mb-3 size-32 shrink-0 lg:mx-auto lg:mt-auto lg:-mb-4 lg:h-[min(26rem,calc(100dvh-25rem))] lg:w-full"
+      />
+    </section>
+
+    <!-- ==================== Login form ==================== -->
+    <section class="flex items-center justify-center px-6 py-9 sm:px-10 lg:px-14">
+      <form
+        #form="ngForm"
+        class="check-on-submit w-full max-w-sm"
+        (ngSubmit)="form.valid && login()"
+      >
+        <h2 class="text-2xl font-bold lg:text-3xl lg:leading-normal">សូមស្វាគមន៍!</h2>
+        <p class="text-muted mt-1">ចូលគណនីរបស់អ្នក ដើម្បីចាប់ផ្តើមការងារ</p>
+
+        <div class="mt-8">
+          <label class="field-label" for="user-name">ឈ្មោះអ្នកប្រើ</label>
+          <div class="relative">
+            <app-icon name="user" class="text-muted absolute top-1/2 left-4 -translate-y-1/2" />
+            <input
+              id="user-name"
+              name="userName"
+              class="input min-h-14 rounded-2xl pl-12 text-base"
+              placeholder="បញ្ចូលឈ្មោះអ្នកប្រើ"
+              required
+              maxlength="50"
+              autofocus
+              autocomplete="username"
+              autocapitalize="none"
+              [(ngModel)]="userName"
+              #userNameField="ngModel"
+            />
+          </div>
+          @if (form.submitted && userNameField.invalid) {
+            <p class="field-error">សូមបញ្ចូលឈ្មោះអ្នកប្រើ។</p>
+          }
+        </div>
+
+        <div class="mt-5">
+          <label class="field-label" for="password">ពាក្យសម្ងាត់</label>
+          <div class="relative">
+            <app-icon name="lock" class="text-muted absolute top-1/2 left-4 -translate-y-1/2" />
+            <input
+              id="password"
+              name="password"
+              class="input min-h-14 rounded-2xl px-12 text-base"
+              placeholder="បញ្ចូលពាក្យសម្ងាត់"
+              required
+              maxlength="100"
+              autocomplete="current-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [(ngModel)]="password"
+              #passwordField="ngModel"
+            />
+            <button
+              type="button"
+              class="btn-icon absolute top-1/2 right-2 -translate-y-1/2"
+              aria-label="បង្ហាញពាក្យសម្ងាត់"
+              [attr.aria-pressed]="showPassword()"
+              (click)="showPassword.set(!showPassword())"
+            >
+              <app-icon [name]="showPassword() ? 'eyeOff' : 'eye'" />
+            </button>
+          </div>
+          @if (form.submitted && passwordField.invalid) {
+            <p class="field-error">សូមបញ្ចូលពាក្យសម្ងាត់។</p>
+          }
+        </div>
+
+        @if (error()) {
+          <p class="alert-error mt-5 rounded-2xl" role="alert">{{ error() }}</p>
+        }
+        <button
+          class="btn submit mt-8 min-h-14 w-full rounded-2xl text-base font-semibold text-white"
+          [disabled]="loading()"
+        >
+          {{ loading() ? 'កំពុងចូល…' : 'ចូលប្រើប្រាស់' }}
+          @if (!loading()) {
+            <app-icon name="arrow" />
+          }
+        </button>
+      </form>
+    </section>
+  </div>
+</main>

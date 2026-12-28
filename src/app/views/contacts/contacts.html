@@ -1,0 +1,174 @@
+<div class="page">
+  <header class="page-header">
+    <h1 class="page-title">{{ word }}</h1>
+    <button type="button" class="btn btn-primary" (click)="open(null)">
+      <app-icon name="plus" [size]="18" /> បន្ថែម{{ word }}
+    </button>
+  </header>
+
+  <div class="filters">
+    <input
+      type="search"
+      class="input sm:max-w-xs"
+      placeholder="ស្វែងរកឈ្មោះ ឬលេខទូរស័ព្ទ"
+      aria-label="ស្វែងរក"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event); list.searchLater()"
+    />
+    <select
+      class="input sm:w-40"
+      aria-label="ស្ថានភាព"
+      [ngModel]="isActive()"
+      (ngModelChange)="isActive.set($event); list.search()"
+    >
+      <option value="">គ្រប់ស្ថានភាព</option>
+      <option value="true">កំពុងប្រើ</option>
+      <option value="false">បានបិទ</option>
+    </select>
+  </div>
+
+  <app-list-state
+    [error]="list.error()"
+    [loading]="list.loading()"
+    [empty]="list.items().length === 0"
+    [emptyText]="'មិនមាន' + word"
+    (retry)="list.reload()"
+  />
+
+  @if (list.items().length > 0) {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ឈ្មោះ</th>
+            <th>លេខទូរស័ព្ទ</th>
+            <th>ស្ថានភាព</th>
+            <th>ថ្ងៃបង្កើត</th>
+            <th><span class="sr-only">សកម្មភាព</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (contact of list.items(); track contact.id) {
+            <tr>
+              <td class="font-medium">
+                @if (hasHistory) {
+                  <button
+                    type="button"
+                    class="hover:text-primary text-left underline-offset-4 hover:underline"
+                    (click)="historyOf.set(contact)"
+                  >
+                    {{ contact.name }}
+                  </button>
+                } @else {
+                  {{ contact.name }}
+                }
+              </td>
+              <td class="tabular-nums">{{ contact.tel ?? '—' }}</td>
+              <td>
+                <span class="badge" [class.badge-ok]="contact.isActive">
+                  {{ contact.isActive ? 'កំពុងប្រើ' : 'បានបិទ' }}
+                </span>
+              </td>
+              <td class="tabular-nums">{{ contact.createdAt | date: 'dd/MM/yyyy' }}</td>
+              <td class="actions">
+                @if (hasHistory) {
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [attr.aria-label]="'ប្រវត្តិទិញរបស់ ' + contact.name"
+                    title="ប្រវត្តិទិញ"
+                    (click)="historyOf.set(contact)"
+                  >
+                    <app-icon name="receipt" [size]="18" />
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="btn-icon"
+                  [attr.aria-label]="'កែ ' + contact.name"
+                  title="កែ"
+                  (click)="open(contact)"
+                >
+                  <app-icon name="edit" [size]="18" />
+                </button>
+                @if (canDelete()) {
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [attr.aria-label]="'លុប ' + contact.name"
+                    title="លុប"
+                    (click)="remove(contact)"
+                  >
+                    <app-icon name="trash" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <app-pagination [list]="list" />
+</div>
+
+@if (formOpen()) {
+  <app-modal
+    size="sm"
+    [heading]="(editing() ? 'កែ' : 'បន្ថែម') + word"
+    [locked]="saving()"
+    (closed)="formOpen.set(false)"
+  >
+    <form class="space-y-4 p-5" [formGroup]="form" (ngSubmit)="save()">
+      <div>
+        <label class="field-label" for="name">ឈ្មោះ</label>
+        <input
+          id="name"
+          class="input"
+          autofocus
+          maxlength="150"
+          autocomplete="off"
+          formControlName="name"
+        />
+        @if (form.controls.name.invalid && form.controls.name.touched) {
+          <p class="field-error">សូមបញ្ចូលឈ្មោះ។</p>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="tel">លេខទូរស័ព្ទ (មិនចាំបាច់)</label>
+        <input
+          id="tel"
+          type="tel"
+          class="input"
+          placeholder="012 345 678"
+          autocomplete="off"
+          formControlName="tel"
+        />
+        @if (form.controls.tel.invalid && form.controls.tel.touched) {
+          <p class="field-error">លេខទូរស័ព្ទត្រូវមាន 8 ដល់ 19 ខ្ទង់។</p>
+        }
+      </div>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" class="checkbox" formControlName="isActive" /> កំពុងប្រើ
+      </label>
+      @if (formError()) {
+        <p class="alert-error" role="alert">{{ formError() }}</p>
+      }
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn btn-outline"
+          [disabled]="saving()"
+          (click)="formOpen.set(false)"
+        >
+          បោះបង់
+        </button>
+        <button class="btn btn-primary" [disabled]="saving()">រក្សាទុក</button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (historyOf(); as customer) {
+  <app-customer-history [customer]="customer" (closed)="historyOf.set(null)" />
+}

@@ -1,0 +1,7 @@
+@if (src(); as url) {
+  <img [src]="url" alt="" loading="lazy" class="size-full object-cover" (error)="src.set(null)" />
+} @else if (letter()) {
+  <span class="font-bold" [style.font-size.px]="iconSize()" aria-hidden="true">{{ letter() }}</span>
+} @else {
+  <app-icon name="image" [size]="iconSize()" />
+}

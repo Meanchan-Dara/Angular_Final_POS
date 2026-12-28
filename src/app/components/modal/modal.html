@@ -1,0 +1,26 @@
+<dialog
+  #dialog
+  class="bg-surface text-ink m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-3xl p-0 shadow-xl backdrop:bg-black/45 open:flex"
+  [class.max-w-md]="size() === 'sm'"
+  [class.max-w-xl]="size() === 'md'"
+  [class.max-w-4xl]="size() === 'lg'"
+  [attr.aria-label]="heading()"
+  (cancel)="onCancel($event)"
+  (close)="onClose()"
+>
+  <header class="border-line flex items-center justify-between gap-4 border-b py-2.5 pr-3 pl-5">
+    <h2 class="text-lg font-bold">{{ heading() }}</h2>
+    <button
+      type="button"
+      class="btn-icon"
+      aria-label="បិទ"
+      [disabled]="locked()"
+      (click)="closed.emit()"
+    >
+      <app-icon name="close" />
+    </button>
+  </header>
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+    <ng-content />
+  </div>
+</dialog>

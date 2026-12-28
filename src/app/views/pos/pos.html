@@ -1,0 +1,295 @@
+<div class="flex h-full">
+  <!-- ==================== Products ==================== -->
+  <section class="flex min-w-0 flex-1 flex-col" aria-label="ទំនិញ">
+    <div class="space-y-3 p-4 pb-2 lg:pt-5">
+      <div class="relative">
+        <app-icon name="search" class="text-muted absolute top-1/2 left-4 -translate-y-1/2" />
+        <input
+          #searchBox
+          type="search"
+          class="input shadow-soft min-h-14 rounded-2xl border-transparent pl-12 text-base"
+          placeholder="ស្កេនបាកូដ ឬស្វែងរកឈ្មោះទំនិញ"
+          aria-label="ស្កេនបាកូដ ឬស្វែងរកឈ្មោះទំនិញ"
+          autofocus
+          autocomplete="off"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event); products.searchLater()"
+          (keydown.enter)="scan()"
+        />
+      </div>
+
+      <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-3" role="group" aria-label="ប្រភេទទំនិញ">
+        <button
+          type="button"
+          class="btn shrink-0 rounded-full px-5"
+          [class]="categoryId() === null ? 'btn-primary' : 'btn-outline'"
+          [attr.aria-pressed]="categoryId() === null"
+          (click)="chooseCategory(null)"
+        >
+          ទាំងអស់
+        </button>
+        @for (category of categories(); track category.id) {
+          <button
+            type="button"
+            class="btn shrink-0 rounded-full px-5"
+            [class]="categoryId() === category.id ? 'btn-primary' : 'btn-outline'"
+            [attr.aria-pressed]="categoryId() === category.id"
+            (click)="chooseCategory(category.id)"
+          >
+            {{ category.name }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4">
+      <app-list-state
+        [error]="products.error()"
+        [loading]="products.loading()"
+        [empty]="products.items().length === 0"
+        emptyText="រកមិនឃើញទំនិញ"
+        (retry)="products.reload(); loadRate()"
+      />
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3.5">
+        @for (product of products.items(); track product.id) {
+          <li>
+            <button
+              type="button"
+              class="panel enabled:hover:shadow-lift flex h-full w-full flex-col p-2 text-left transition enabled:hover:-translate-y-0.5 enabled:active:scale-97 disabled:cursor-not-allowed disabled:opacity-55"
+              [disabled]="product.qtyInStock < 1"
+              (click)="add(product)"
+            >
+              <app-product-photo
+                class="aspect-4/3 w-full rounded-2xl"
+                [photo]="product.photo"
+                [name]="product.name"
+                [iconSize]="44"
+              />
+              <span class="flex flex-1 flex-col px-2 pt-2 pb-1">
+                <span class="line-clamp-2 text-sm font-medium">{{ product.name }}</span>
+                <span class="mt-auto flex items-baseline justify-between gap-2 pt-1">
+                  <span class="text-primary text-lg font-bold tabular-nums">{{
+                    product.sellPrice | usd
+                  }}</span>
+                  <span
+                    class="text-xs tabular-nums"
+                    [class]="product.isLowStock ? 'text-warn font-medium' : 'text-muted'"
+                  >
+                    {{ product.qtyInStock < 1 ? 'អស់ស្តុក' : 'សល់ ' + product.qtyInStock }}
+                  </span>
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+      <app-pagination [list]="products" />
+    </div>
+
+    <!-- Small screens: opens the cart -->
+    <button
+      type="button"
+      class="brand-surface flex items-center justify-between rounded-t-3xl px-6 py-4 lg:hidden"
+      (click)="cartOpen.set(true)"
+    >
+      <span>មើលបញ្ជីលក់ ({{ cart.count() }})</span>
+      <span class="text-lg font-semibold tabular-nums">{{ cart.total() | usd }}</span>
+    </button>
+  </section>
+
+  <!-- ==================== Cart ==================== -->
+  <section
+    class="bg-surface z-20 w-full flex-col overflow-hidden max-lg:fixed max-lg:inset-0 lg:shadow-soft lg:my-3 lg:mr-3 lg:flex lg:w-96 lg:shrink-0 lg:rounded-3xl"
+    [class]="cartOpen() ? 'flex' : 'hidden'"
+    aria-label="បញ្ជីលក់"
+  >
+    <div class="flex items-center gap-1 p-3">
+      <button
+        type="button"
+        class="btn-icon lg:hidden"
+        aria-label="ត្រឡប់ទៅទំនិញ"
+        (click)="cartOpen.set(false)"
+      >
+        <app-icon name="left" />
+      </button>
+      <button
+        type="button"
+        class="bg-canvas hover:bg-primary-soft flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3.5 text-sm font-medium transition-colors"
+        (click)="pickingCustomer.set(true)"
+      >
+        <app-icon name="user" class="text-primary" />
+        <span class="truncate">{{ cart.customer()?.name ?? 'អតិថិជនទូទៅ' }}</span>
+      </button>
+      @if (cart.customer()) {
+        <button
+          type="button"
+          class="btn-icon"
+          aria-label="ដកអតិថិជនចេញ"
+          (click)="cart.customer.set(null)"
+        >
+          <app-icon name="close" [size]="18" />
+        </button>
+      }
+      <button
+        type="button"
+        class="btn-icon"
+        aria-label="សម្អាតបញ្ជីលក់"
+        title="សម្អាតបញ្ជីលក់"
+        [disabled]="cart.lines().length === 0 || preparing()"
+        (click)="cart.clear()"
+      >
+        <app-icon name="trash" [size]="18" />
+      </button>
+    </div>
+
+    <ul class="divide-line border-line min-h-0 flex-1 divide-y overflow-y-auto border-t">
+      @for (line of cart.lines(); track line.product.id) {
+        <li class="px-4 py-2.5">
+          <div class="flex items-start justify-between gap-3 text-sm">
+            <span class="min-w-0 font-medium">{{ line.product.name }}</span>
+            <span class="font-bold tabular-nums">{{
+              line.qty * line.product.sellPrice | usd
+            }}</span>
+          </div>
+          <div class="mt-1 flex items-center gap-1">
+            <button
+              type="button"
+              class="btn-icon bg-canvas"
+              aria-label="បន្ថយចំនួន"
+              [disabled]="line.qty <= 1"
+              (click)="cart.setQty(line.product.id, line.qty - 1)"
+            >
+              <app-icon name="minus" [size]="16" />
+            </button>
+            <input
+              #qty
+              type="number"
+              class="input min-h-10 w-14 border-transparent px-1 text-center font-semibold tabular-nums"
+              min="1"
+              [max]="line.product.qtyInStock"
+              [value]="line.qty"
+              [attr.aria-label]="'ចំនួន ' + line.product.name"
+              (change)="changeQty(line.product.id, qty)"
+              (focus)="qty.select()"
+            />
+            <button
+              type="button"
+              class="btn-icon bg-canvas"
+              aria-label="បន្ថែមចំនួន"
+              [disabled]="line.qty >= line.product.qtyInStock"
+              (click)="cart.setQty(line.product.id, line.qty + 1)"
+            >
+              <app-icon name="plus" [size]="16" />
+            </button>
+            <span class="text-muted ml-2 text-sm tabular-nums"
+              >× {{ line.product.sellPrice | usd }}</span
+            >
+            <button
+              type="button"
+              class="btn-icon ml-auto"
+              [attr.aria-label]="'ដក ' + line.product.name + ' ចេញ'"
+              (click)="cart.remove(line.product.id)"
+            >
+              <app-icon name="close" [size]="18" />
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="text-muted px-8 py-14 text-center text-sm">
+          <span
+            class="bg-primary-soft text-primary mx-auto mb-4 flex size-20 items-center justify-center rounded-3xl"
+          >
+            <app-icon name="bag" [size]="38" />
+          </span>
+          ចុចលើទំនិញ ឬស្កេនបាកូដ ដើម្បីចាប់ផ្តើមលក់
+        </li>
+      }
+    </ul>
+
+    <div class="border-line space-y-2 border-t px-4 py-3 text-sm">
+      <div class="flex justify-between">
+        <span class="text-muted">តម្លៃទំនិញ</span>
+        <span class="tabular-nums">{{ cart.subTotal() | usd }}</span>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-muted" for="discount">បញ្ចុះតម្លៃ</label>
+        <div class="flex gap-1">
+          <input
+            id="discount"
+            type="number"
+            class="input w-24 text-right tabular-nums"
+            min="0"
+            step="any"
+            [ngModel]="cart.discountValue() || null"
+            (ngModelChange)="cart.discountValue.set($event ?? 0)"
+            placeholder="0"
+          />
+          <select
+            class="input w-16"
+            aria-label="ប្រភេទនៃការបញ្ចុះតម្លៃ"
+            [ngModel]="cart.discountType()"
+            (ngModelChange)="cart.discountType.set($event)"
+          >
+            <option value="usd">$</option>
+            <option value="percent">%</option>
+          </select>
+        </div>
+      </div>
+      @if (!cart.discountIsValid()) {
+        <p class="field-error text-right" role="alert">មិនអាចបញ្ចុះលើសតម្លៃទំនិញបានទេ</p>
+      }
+    </div>
+
+    <div class="brand-surface p-5 lg:m-3 lg:mt-0 lg:rounded-2xl">
+      <div class="flex items-end justify-between gap-3">
+        <span class="pb-1 text-sm opacity-90">សរុប ({{ cart.count() }})</span>
+        <div class="text-right leading-tight tabular-nums">
+          <p class="text-3xl font-bold">{{ cart.total() | usd }}</p>
+          <p class="text-gold mt-1 text-lg">{{ totalKhr() | khr }}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn btn-gold mt-4 min-h-13 w-full rounded-2xl text-base font-bold"
+        [disabled]="!canCheckout()"
+        (click)="startCheckout()"
+      >
+        {{ preparing() ? 'កំពុងពិនិត្យ…' : 'គិតលុយ' }}
+        @if (!preparing()) {
+          <app-icon name="arrow" />
+        }
+      </button>
+    </div>
+  </section>
+</div>
+
+@if (pickingCustomer()) {
+  <app-customer-picker (picked)="chooseCustomer($event)" (closed)="pickingCustomer.set(false)" />
+}
+
+@if (checkingOut()) {
+  <app-checkout [rate]="rate()" (paid)="finish($event)" (closed)="checkingOut.set(false)" />
+}
+
+@if (finishedSale(); as sale) {
+  <app-modal size="sm" heading="លក់រួចរាល់" (closed)="nextSale()">
+    <div class="brand-surface flex items-end justify-between px-6 py-4">
+      <span class="text-sm opacity-90">ប្រាក់អាប់</span>
+      <div class="text-right leading-tight tabular-nums">
+        <p class="text-2xl font-semibold">{{ sale.changeAmount | usd }}</p>
+        <p class="text-gold mt-1">{{ saleChangeKhr(sale, rate()) | khr }}</p>
+      </div>
+    </div>
+    <div class="p-5">
+      <app-receipt #receipt [sale]="sale" [rate]="rate()" />
+    </div>
+    <div class="border-line bg-surface sticky bottom-0 flex gap-2 border-t px-5 py-3">
+      <button type="button" class="btn btn-outline flex-1" (click)="receipt.print()">
+        <app-icon name="printer" /> បោះពុម្ព
+      </button>
+      <button type="button" class="btn btn-primary flex-1" autofocus (click)="nextSale()">
+        លក់បន្ទាប់
+      </button>
+    </div>
+  </app-modal>
+}

@@ -1,0 +1,29 @@
+@let l = list();
+@if (l.totalItems() > 0) {
+  <div class="text-muted mt-3 flex items-center justify-between gap-3 text-sm">
+    <span>សរុប {{ l.totalItems() }}</span>
+    @if (l.totalPages() > 1) {
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          class="btn-icon"
+          aria-label="ទំព័រមុន"
+          [disabled]="l.page() <= 1"
+          (click)="l.goTo(l.page() - 1)"
+        >
+          <app-icon name="left" />
+        </button>
+        <span class="tabular-nums">ទំព័រ {{ l.page() }} / {{ l.totalPages() }}</span>
+        <button
+          type="button"
+          class="btn-icon"
+          aria-label="ទំព័របន្ទាប់"
+          [disabled]="l.page() >= l.totalPages()"
+          (click)="l.goTo(l.page() + 1)"
+        >
+          <app-icon name="right" />
+        </button>
+      </div>
+    }
+  </div>
+}

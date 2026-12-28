@@ -1,0 +1,132 @@
+@let c = form.controls;
+<app-modal
+  [heading]="product() ? 'កែទំនិញ' : 'បន្ថែមទំនិញ'"
+  [locked]="saving()"
+  (closed)="closed.emit()"
+>
+  <form class="space-y-4 p-5" [formGroup]="form" (ngSubmit)="save()">
+    <div class="flex items-center gap-4">
+      <app-product-photo class="size-24 shrink-0 rounded-3xl" [photo]="photo()" [iconSize]="32" />
+      <div class="text-sm">
+        <label
+          class="btn btn-outline focus-within:outline-primary cursor-pointer focus-within:outline-2"
+        >
+          ជ្រើសរើសរូបភាព
+          <input
+            #photoInput
+            type="file"
+            class="sr-only"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="choosePhoto(photoInput)"
+          />
+        </label>
+        <p class="text-muted mt-1">JPG, PNG ឬ WEBP មិនលើស 2 MB</p>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="name">ឈ្មោះទំនិញ</label>
+      <input
+        id="name"
+        class="input"
+        autofocus
+        maxlength="150"
+        autocomplete="off"
+        formControlName="name"
+      />
+      @if (c.name.invalid && c.name.touched) {
+        <p class="field-error">សូមបញ្ចូលឈ្មោះទំនិញ។</p>
+      }
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="field-label" for="category">ប្រភេទ</label>
+        <select id="category" class="input" formControlName="categoryId">
+          <option [ngValue]="0" disabled>ជ្រើសរើសប្រភេទ</option>
+          @for (category of choices(); track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (c.categoryId.invalid && c.categoryId.touched) {
+          <p class="field-error">សូមជ្រើសរើសប្រភេទ។</p>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="barcode">បាកូដ (មិនចាំបាច់)</label>
+        <!-- A scanner presses Enter after the code; that must not save the form -->
+        <input
+          id="barcode"
+          class="input"
+          maxlength="50"
+          autocomplete="off"
+          formControlName="barcode"
+          (keydown.enter)="$event.preventDefault()"
+        />
+        @if (c.barcode.invalid && c.barcode.touched) {
+          <p class="field-error">បាកូដអាចមានតែអក្សរ A-Z លេខ និងសញ្ញា -។</p>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="cost">ថ្លៃដើម ($)</label>
+        <input
+          id="cost"
+          type="number"
+          class="input"
+          min="0"
+          step="0.01"
+          formControlName="costPrice"
+        />
+        @if (c.costPrice.invalid && c.costPrice.touched) {
+          <p class="field-error">ថ្លៃដើមត្រូវចាប់ពី 0 ឡើងទៅ។</p>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="price">តម្លៃលក់ ($)</label>
+        <input
+          id="price"
+          type="number"
+          class="input"
+          min="0"
+          step="0.01"
+          formControlName="sellPrice"
+        />
+        @if (c.sellPrice.invalid && c.sellPrice.touched) {
+          <p class="field-error">តម្លៃលក់ត្រូវធំជាង 0។</p>
+        }
+      </div>
+      <div>
+        <label class="field-label" for="reorder">ជូនដំណឹងពេលស្តុកសល់</label>
+        <input
+          id="reorder"
+          type="number"
+          class="input"
+          min="0"
+          step="1"
+          formControlName="reorderLevel"
+        />
+        @if (c.reorderLevel.invalid && c.reorderLevel.touched) {
+          <p class="field-error">សូមបញ្ចូលចំនួនគត់ចាប់ពី 0។</p>
+        }
+      </div>
+      <label class="flex items-center gap-2 text-sm sm:mt-7">
+        <input type="checkbox" class="checkbox" formControlName="isActive" /> កំពុងលក់
+      </label>
+    </div>
+
+    @if (!product()) {
+      <p class="text-muted text-sm">ទំនិញថ្មីមានស្តុក 0។ បន្ថែមស្តុកនៅទំព័រ «ស្តុកចូល»។</p>
+    }
+    @if (error()) {
+      <p class="alert-error" role="alert">{{ error() }}</p>
+    }
+    <div class="flex justify-end gap-2">
+      <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="closed.emit()">
+        បោះបង់
+      </button>
+      <button class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'កំពុងរក្សាទុក…' : 'រក្សាទុក' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

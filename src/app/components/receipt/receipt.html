@@ -1,0 +1,67 @@
+@let s = sale();
+<div #paper class="text-sm">
+  <div class="text-center">
+    <p class="text-lg font-semibold">{{ shop.name }}</p>
+    @if (shop.address) {
+      <p>{{ shop.address }}</p>
+    }
+    @if (shop.tel) {
+      <p>{{ shop.tel }}</p>
+    }
+    @if (s.status === 'Cancelled') {
+      <p class="border-danger text-danger mt-2 border-2 font-semibold">បានលុបចោល</p>
+    }
+  </div>
+
+  <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4">
+    <dt>លេខវិក្កយបត្រ</dt>
+    <dd class="text-right">{{ s.invoiceNo }}</dd>
+    <dt>កាលបរិច្ឆេទ</dt>
+    <dd class="text-right">{{ s.saleDate | date: 'dd/MM/yyyy HH:mm' }}</dd>
+    <dt>អ្នកគិតលុយ</dt>
+    <dd class="text-right">{{ s.cashier }}</dd>
+    <dt>អតិថិជន</dt>
+    <dd class="text-right">{{ s.customerName ?? 'អតិថិជនទូទៅ' }}</dd>
+  </dl>
+
+  <ul class="my-3 space-y-1.5 border-y border-dashed border-current py-3">
+    @for (item of s.items; track item.productId) {
+      <li>
+        <p>{{ item.productName }}</p>
+        <p class="flex justify-between tabular-nums">
+          <span>{{ item.qty }} × {{ item.price | usd }}</span>
+          <span>{{ item.total | usd }}</span>
+        </p>
+      </li>
+    }
+  </ul>
+
+  <dl class="grid grid-cols-[1fr_auto] gap-x-4 tabular-nums">
+    @if (s.discount > 0) {
+      <dt>តម្លៃមុនបញ្ចុះ</dt>
+      <dd class="text-right">{{ s.subTotal | usd }}</dd>
+      <dt>បញ្ចុះតម្លៃ</dt>
+      <dd class="text-right">−{{ s.discount | usd }}</dd>
+    }
+    <dt class="text-base font-semibold">សរុប</dt>
+    <dd class="text-right text-base font-semibold">{{ s.totalAmount | usd }}</dd>
+    <dt>សរុបជារៀល</dt>
+    <dd class="text-right">{{ khrTotal() | khr }}</dd>
+  </dl>
+
+  <dl
+    class="mt-3 grid grid-cols-[1fr_auto] gap-x-4 border-t border-dashed border-current pt-3 tabular-nums"
+  >
+    @for (payment of s.payments; track $index) {
+      <dt>{{ paymentLabels[payment.method] }}</dt>
+      <dd class="text-right">
+        {{ payment.currency === 'KHR' ? (payment.amount | khr) : (payment.amount | usd) }}
+      </dd>
+    }
+    <dt>ប្រាក់អាប់</dt>
+    <dd class="text-right">{{ s.changeAmount | usd }} / {{ khrChange() | khr }}</dd>
+  </dl>
+
+  <p class="mt-3 text-center text-xs">1$ = {{ saleRate() | khr }}</p>
+  <p class="mt-1 text-center">សូមអរគុណ! សូមអញ្ជើញមកម្តងទៀត</p>
+</div>

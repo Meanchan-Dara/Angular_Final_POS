@@ -1,0 +1,83 @@
+<div class="page-light flex h-dvh flex-col lg:flex-row">
+  <header class="brand-surface flex items-center gap-2 px-2 py-1.5 lg:hidden">
+    <button
+      type="button"
+      class="flex size-11 items-center justify-center rounded-xl hover:bg-white/15"
+      aria-label="បើកម៉ឺនុយ"
+      (click)="menuOpen.set(true)"
+    >
+      <app-icon name="menu" />
+    </button>
+    <span class="font-bold">{{ shop.name }}</span>
+  </header>
+
+  @if (menuOpen()) {
+    <div class="fixed inset-0 z-30 bg-black/45 lg:hidden" (click)="menuOpen.set(false)"></div>
+  }
+
+  <aside
+    class="brand-surface fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col max-lg:rounded-r-3xl lg:visible lg:static lg:my-3 lg:ml-3 lg:w-60 lg:translate-x-0 lg:rounded-3xl"
+    [class]="menuOpen() ? 'translate-x-0' : 'invisible -translate-x-full'"
+    (keydown.escape)="menuOpen.set(false)"
+  >
+    <p class="flex items-center gap-3 px-5 pt-5 pb-4 text-lg font-bold">
+      <span class="text-primary flex size-10 items-center justify-center rounded-2xl bg-white">
+        <app-icon name="bag" [size]="22" />
+      </span>
+      {{ shop.name }}
+    </p>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3" aria-label="ម៉ឺនុយមេ">
+      @for (item of menu(); track item.url) {
+        <a
+          class="flex min-h-11 items-center gap-3 rounded-2xl px-3.5 text-sm transition-colors hover:bg-white/12 focus-visible:outline-white"
+          routerLinkActive="bg-white! text-primary! font-semibold shadow-lift"
+          ariaCurrentWhenActive="page"
+          [routerLink]="item.url"
+          (click)="menuOpen.set(false)"
+        >
+          <app-icon [name]="item.icon" />
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="m-3 rounded-2xl bg-white/10 p-3">
+      <div class="flex items-center gap-3">
+        <span
+          class="bg-gold text-ink flex size-10 shrink-0 items-center justify-center rounded-full font-bold uppercase"
+          aria-hidden="true"
+          >{{ auth.user()?.userName?.charAt(0) }}</span
+        >
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold">{{ auth.user()?.userName }}</p>
+          <p class="truncate text-xs opacity-90">{{ roleText() }}</p>
+        </div>
+      </div>
+      <div class="mt-2 border-t border-white/15 pt-2">
+        <button
+          type="button"
+          class="flex min-h-9 w-full items-center gap-3 rounded-xl px-2 text-sm hover:bg-white/12 focus-visible:outline-white"
+          (click)="changingPassword.set(true)"
+        >
+          <app-icon name="key" [size]="18" /> ប្តូរពាក្យសម្ងាត់
+        </button>
+        <button
+          type="button"
+          class="flex min-h-9 w-full items-center gap-3 rounded-xl px-2 text-sm hover:bg-white/12 focus-visible:outline-white"
+          (click)="auth.logout()"
+        >
+          <app-icon name="logout" [size]="18" /> ចាកចេញ
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+    <router-outlet />
+  </main>
+</div>
+
+@if (changingPassword()) {
+  <app-change-password (closed)="changingPassword.set(false)" />
+}

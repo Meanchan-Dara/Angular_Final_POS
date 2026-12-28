@@ -1,0 +1,138 @@
+<div class="page">
+  <header class="page-header">
+    <h1 class="page-title">ទំនិញ</h1>
+    <button type="button" class="btn btn-primary" (click)="open(null)">
+      <app-icon name="plus" [size]="18" /> បន្ថែមទំនិញ
+    </button>
+  </header>
+
+  <div class="filters">
+    <input
+      type="search"
+      class="input sm:max-w-xs"
+      placeholder="ស្វែងរកឈ្មោះ ឬបាកូដ"
+      aria-label="ស្វែងរកទំនិញ"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event); list.searchLater()"
+    />
+    <select
+      class="input sm:w-44"
+      aria-label="ប្រភេទទំនិញ"
+      [ngModel]="categoryId()"
+      (ngModelChange)="categoryId.set($event); list.search()"
+    >
+      <option value="">គ្រប់ប្រភេទ</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+    <select
+      class="input sm:w-40"
+      aria-label="ស្ថានភាព"
+      [ngModel]="isActive()"
+      (ngModelChange)="isActive.set($event); list.search()"
+    >
+      <option value="">គ្រប់ស្ថានភាព</option>
+      <option value="true">កំពុងលក់</option>
+      <option value="false">បានបិទ</option>
+    </select>
+    <label class="flex min-h-10 items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        class="checkbox"
+        [ngModel]="lowStock()"
+        (ngModelChange)="lowStock.set($event); list.search()"
+      />
+      ជិតអស់ស្តុក
+    </label>
+  </div>
+
+  <app-list-state
+    [error]="list.error()"
+    [loading]="list.loading()"
+    [empty]="list.items().length === 0"
+    emptyText="មិនមានទំនិញ"
+    (retry)="list.reload()"
+  />
+
+  @if (list.items().length > 0) {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ទំនិញ</th>
+            <th>ប្រភេទ</th>
+            <th class="num">ថ្លៃដើម</th>
+            <th class="num">តម្លៃលក់</th>
+            <th class="num">ស្តុក</th>
+            <th>ស្ថានភាព</th>
+            <th><span class="sr-only">សកម្មភាព</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of list.items(); track product.id) {
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <app-product-photo
+                    class="size-12 shrink-0 rounded-2xl"
+                    [photo]="product.photo"
+                    [name]="product.name"
+                  />
+                  <div class="min-w-40">
+                    <p class="font-medium">{{ product.name }}</p>
+                    <p class="text-muted text-xs">{{ product.barcode ?? 'គ្មានបាកូដ' }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="whitespace-nowrap">{{ product.categoryName }}</td>
+              <td class="num">{{ product.costPrice | usd }}</td>
+              <td class="num font-medium">{{ product.sellPrice | usd }}</td>
+              <td class="num">
+                @if (product.isLowStock) {
+                  <span class="badge badge-warn">{{ product.qtyInStock < 1 ? 'អស់' : 'ជិតអស់' }}</span>
+                }
+                {{ product.qtyInStock }}
+              </td>
+              <td>
+                <span class="badge" [class.badge-ok]="product.isActive">
+                  {{ product.isActive ? 'កំពុងលក់' : 'បានបិទ' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button
+                  type="button"
+                  class="btn-icon"
+                  [attr.aria-label]="'កែ ' + product.name"
+                  title="កែ"
+                  (click)="open(product)"
+                >
+                  <app-icon name="edit" [size]="18" />
+                </button>
+                <button
+                  type="button"
+                  class="btn-icon"
+                  [attr.aria-label]="'លុប ' + product.name"
+                  title="លុប"
+                  (click)="remove(product)"
+                >
+                  <app-icon name="trash" [size]="18" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <app-pagination [list]="list" />
+</div>
+
+@if (formOpen()) {
+  <app-product-form
+    [product]="editing()"
+    [categories]="categories()"
+    (saved)="saved($event)"
+    (closed)="closeForm()"
+  />
+}

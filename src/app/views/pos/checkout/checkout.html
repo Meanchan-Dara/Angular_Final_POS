@@ -1,0 +1,128 @@
+<app-modal heading="គិតលុយ" [locked]="saving()" (closed)="closed.emit()">
+  <div class="brand-surface flex items-end justify-between gap-4 px-6 py-5">
+    <span class="pb-1 text-sm opacity-90">ត្រូវបង់</span>
+    <div class="text-right leading-tight tabular-nums">
+      <p class="text-3xl font-bold">{{ cart.total() | usd }}</p>
+      <p class="text-gold mt-1 text-lg">{{ totalKhr() | khr }}</p>
+    </div>
+  </div>
+
+  <form (ngSubmit)="pay()">
+    <div class="divide-line divide-y px-5">
+      @for (line of lines(); track line.id) {
+        <div class="space-y-3 py-4">
+          <div class="flex items-center gap-2">
+            <div class="bg-canvas flex flex-1 rounded-2xl p-1" role="group" aria-label="វិធីបង់ប្រាក់">
+              @for (method of methods; track method) {
+                <button
+                  type="button"
+                  class="min-h-10 flex-1 rounded-xl px-2 text-sm"
+                  [class]="
+                    line.method === method
+                      ? 'bg-surface text-primary shadow-soft font-bold'
+                      : 'text-muted hover:text-ink'
+                  "
+                  [attr.aria-pressed]="line.method === method"
+                  (click)="setMethod(line, method)"
+                >
+                  {{ methodLabels[method] }}
+                </button>
+              }
+            </div>
+            @if (lines().length > 1) {
+              <button
+                type="button"
+                class="btn-icon"
+                aria-label="ដកការបង់ប្រាក់នេះចេញ"
+                (click)="removeLine(line.id)"
+              >
+                <app-icon name="close" [size]="18" />
+              </button>
+            }
+          </div>
+
+          <div class="flex gap-2">
+            <select
+              class="input min-h-12 w-24"
+              aria-label="រូបិយប័ណ្ណ"
+              [name]="'currency' + line.id"
+              [ngModel]="line.currency"
+              (ngModelChange)="setCurrency(line, $event)"
+            >
+              <option value="USD">$ USD</option>
+              <option value="KHR">៛ KHR</option>
+            </select>
+            <input
+              type="number"
+              class="input min-h-12 flex-1 text-right text-xl font-semibold tabular-nums"
+              min="0"
+              step="any"
+              placeholder="0"
+              autofocus
+              aria-label="ចំនួនប្រាក់ទទួល"
+              [name]="'amount' + line.id"
+              [ngModel]="line.amount"
+              (ngModelChange)="update(line.id, { amount: $event })"
+            />
+            <button type="button" class="btn btn-outline min-h-12" (click)="fillRest(line)">
+              គ្រប់ចំនួន
+            </button>
+          </div>
+
+          @if (line.method === 'Cash') {
+            <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              @for (note of notes[line.currency]; track note) {
+                <button
+                  type="button"
+                  class="btn btn-outline px-1 tabular-nums"
+                  (click)="addNote(line, note)"
+                >
+                  +{{ note.toLocaleString('en-US') }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="px-5 pb-4">
+      @if (lines().length < maxLines) {
+        <button type="button" class="btn btn-outline" (click)="addLine()">
+          <app-icon name="plus" [size]="18" /> បង់ចម្រុះ
+        </button>
+      }
+    </div>
+
+    <div class="border-line bg-surface sticky bottom-0 space-y-3 border-t px-5 py-4">
+      @if (check().nonCashTooMuch) {
+        <p class="alert-error" role="alert">ការបង់តាម KHQR និងកាត មិនអាចលើសតម្លៃសរុបបានទេ។</p>
+      } @else {
+        <div class="flex items-baseline justify-between gap-3">
+          <span>{{ check().isValid ? 'ប្រាក់អាប់' : 'នៅខ្វះ' }}</span>
+          <span
+            class="text-right text-lg font-semibold tabular-nums"
+            [class.text-danger]="!check().isValid"
+          >
+            @if (check().isValid) {
+              {{ check().changeUsd | usd }}
+              <span class="text-muted font-normal">ឬ</span> {{ check().changeKhr | khr }}
+            } @else {
+              {{ check().remainingUsd | usd }}
+              <span class="text-muted font-normal">ឬ</span> {{ check().remainingKhr | khr }}
+            }
+          </span>
+        </div>
+      }
+      @if (error()) {
+        <p class="alert-error" role="alert">{{ error() }}</p>
+      }
+      <button
+        class="btn btn-primary min-h-13 w-full rounded-2xl text-base font-bold"
+        [disabled]="!check().isValid || saving()"
+      >
+        {{ saving() ? 'កំពុងរក្សាទុក…' : 'បញ្ចប់ការលក់' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

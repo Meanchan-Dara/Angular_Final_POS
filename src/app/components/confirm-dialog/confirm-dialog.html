@@ -1,0 +1,13 @@
+@if (service.question(); as question) {
+  <app-modal size="sm" [heading]="question.title" (closed)="service.answer(false)">
+    <p class="px-5 py-4 text-sm">{{ question.message }}</p>
+    <div class="flex justify-end gap-2 px-5 pb-5">
+      <button type="button" class="btn btn-outline" (click)="service.answer(false)">
+        ត្រឡប់ក្រោយ
+      </button>
+      <button type="button" class="btn btn-danger" (click)="service.answer(true)">
+        {{ question.confirmLabel }}
+      </button>
+    </div>
+  </app-modal>
+}

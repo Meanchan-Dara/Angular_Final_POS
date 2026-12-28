@@ -1,0 +1,17 @@
+@if (error()) {
+  <div class="alert-error flex flex-wrap items-center justify-between gap-3" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn btn-outline" (click)="retry.emit()">ព្យាយាមម្តងទៀត</button>
+  </div>
+} @else if (empty()) {
+  <div class="panel text-muted flex flex-col items-center gap-3 px-4 py-14 text-center text-sm">
+    @if (!loading()) {
+      <span
+        class="bg-primary-soft text-primary flex size-14 items-center justify-center rounded-2xl"
+      >
+        <app-icon name="inbox" [size]="26" />
+      </span>
+    }
+    <p>{{ loading() ? 'កំពុងផ្ទុក…' : emptyText() }}</p>
+  </div>
+}

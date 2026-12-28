@@ -1,0 +1,136 @@
+<div class="page">
+  <header class="page-header">
+    <h1 class="page-title">វិក្កយបត្រ</h1>
+  </header>
+
+  <div class="filters">
+    <input
+      type="search"
+      class="input sm:max-w-xs"
+      placeholder="ស្វែងរកលេខវិក្កយបត្រ"
+      aria-label="ស្វែងរកលេខវិក្កយបត្រ"
+      maxlength="20"
+      [ngModel]="invoiceNo()"
+      (ngModelChange)="invoiceNo.set($event); list.searchLater()"
+    />
+    <select
+      class="input sm:w-40"
+      aria-label="ស្ថានភាព"
+      [ngModel]="status()"
+      (ngModelChange)="status.set($event); list.search()"
+    >
+      <option value="">គ្រប់ស្ថានភាព</option>
+      <option value="Completed">{{ statusLabels.Completed }}</option>
+      <option value="Cancelled">{{ statusLabels.Cancelled }}</option>
+    </select>
+    <label class="flex items-center gap-2 text-sm">
+      ពី
+      <input
+        type="date"
+        class="input w-40"
+        [max]="to()"
+        [ngModel]="from()"
+        (ngModelChange)="from.set($event); list.search()"
+      />
+    </label>
+    <label class="flex items-center gap-2 text-sm">
+      ដល់
+      <input
+        type="date"
+        class="input w-40"
+        [min]="from()"
+        [ngModel]="to()"
+        (ngModelChange)="to.set($event); list.search()"
+      />
+    </label>
+  </div>
+
+  <app-list-state
+    [error]="list.error()"
+    [loading]="list.loading()"
+    [empty]="list.items().length === 0"
+    emptyText="មិនមានវិក្កយបត្រ"
+    (retry)="list.reload()"
+  />
+
+  @if (list.items().length > 0) {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>លេខវិក្កយបត្រ</th>
+            <th>កាលបរិច្ឆេទ</th>
+            <th>អតិថិជន</th>
+            <th>អ្នកគិតលុយ</th>
+            <th class="num">មុខទំនិញ</th>
+            <th class="num">សរុប</th>
+            <th>ស្ថានភាព</th>
+            <th><span class="sr-only">សកម្មភាព</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sale of list.items(); track sale.id) {
+            <tr>
+              <td class="font-medium whitespace-nowrap">{{ sale.invoiceNo }}</td>
+              <td class="whitespace-nowrap tabular-nums">
+                {{ sale.saleDate | date: 'dd/MM/yyyy HH:mm' }}
+              </td>
+              <td>{{ sale.customerName ?? 'អតិថិជនទូទៅ' }}</td>
+              <td>{{ sale.cashier }}</td>
+              <td class="num">{{ sale.itemCount }}</td>
+              <td class="num font-medium">{{ sale.totalAmount | usd }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class]="sale.status === 'Completed' ? 'badge-ok' : 'badge-danger'"
+                >
+                  {{ statusLabels[sale.status] }}
+                </span>
+              </td>
+              <td class="actions">
+                <button
+                  type="button"
+                  class="btn-icon"
+                  [attr.aria-label]="'មើល ' + sale.invoiceNo"
+                  title="មើល"
+                  (click)="open(sale)"
+                >
+                  <app-icon name="eye" [size]="18" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <app-pagination [list]="list" />
+</div>
+
+@if (selected(); as sale) {
+  <app-modal
+    size="sm"
+    [heading]="sale.invoiceNo"
+    [locked]="cancelling()"
+    (closed)="selected.set(null)"
+  >
+    <div class="p-5">
+      <app-receipt #receipt [sale]="sale" [rate]="rate()" />
+    </div>
+    <div class="border-line bg-surface sticky bottom-0 flex gap-2 border-t px-5 py-3">
+      @if (canCancel() && sale.status === 'Completed') {
+        <button
+          type="button"
+          class="btn btn-outline text-danger flex-1"
+          [disabled]="cancelling()"
+          (click)="cancel(sale)"
+        >
+          លុបចោលវិក្កយបត្រ
+        </button>
+      }
+      <button type="button" class="btn btn-primary flex-1" (click)="receipt.print()">
+        <app-icon name="printer" [size]="18" /> បោះពុម្ព
+      </button>
+    </div>
+  </app-modal>
+}

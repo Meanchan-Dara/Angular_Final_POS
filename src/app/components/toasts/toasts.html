@@ -1,0 +1,25 @@
+<div
+  #box
+  popover="manual"
+  role="status"
+  class="pointer-events-none fixed inset-auto top-4 left-1/2 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 flex-col gap-2 border-0 bg-transparent p-0 open:flex"
+>
+  @for (toast of service.toasts(); track toast.id) {
+    <div
+      class="pointer-events-auto flex items-center gap-3 rounded-2xl py-1 pr-1 pl-4 text-sm text-white shadow-lg"
+      [class.bg-ink]="toast.type === 'success'"
+      [class.bg-danger]="toast.type === 'error'"
+    >
+      <app-icon [name]="toast.type === 'success' ? 'check' : 'alert'" />
+      <span class="flex-1 py-1.5">{{ toast.text }}</span>
+      <button
+        type="button"
+        class="flex size-9 items-center justify-center rounded-lg hover:bg-white/15"
+        aria-label="បិទ"
+        (click)="service.remove(toast.id)"
+      >
+        <app-icon name="close" [size]="16" />
+      </button>
+    </div>
+  }
+</div>

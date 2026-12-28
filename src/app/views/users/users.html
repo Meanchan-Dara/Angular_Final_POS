@@ -1,0 +1,135 @@
+<div class="page">
+  <header class="page-header">
+    <h1 class="page-title">អ្នកប្រើប្រាស់</h1>
+    <button type="button" class="btn btn-primary" (click)="open(null)">
+      <app-icon name="plus" [size]="18" /> បន្ថែមអ្នកប្រើ
+    </button>
+  </header>
+
+  <div class="filters">
+    <input
+      type="search"
+      class="input sm:max-w-xs"
+      placeholder="ស្វែងរកឈ្មោះ ឬអ៊ីមែល"
+      aria-label="ស្វែងរកអ្នកប្រើប្រាស់"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event); list.searchLater()"
+    />
+    <select
+      class="input sm:w-52"
+      aria-label="តួនាទី"
+      [ngModel]="role()"
+      (ngModelChange)="role.set($event); list.search()"
+    >
+      <option value="">គ្រប់តួនាទី</option>
+      @for (r of roles; track r) {
+        <option [value]="r">{{ roleLabels[r] }}</option>
+      }
+    </select>
+    <select
+      class="input sm:w-40"
+      aria-label="ស្ថានភាព"
+      [ngModel]="isActive()"
+      (ngModelChange)="isActive.set($event); list.search()"
+    >
+      <option value="">គ្រប់ស្ថានភាព</option>
+      <option value="true">កំពុងប្រើ</option>
+      <option value="false">បានបិទ</option>
+    </select>
+  </div>
+
+  <app-list-state
+    [error]="list.error()"
+    [loading]="list.loading()"
+    [empty]="list.items().length === 0"
+    emptyText="មិនមានអ្នកប្រើប្រាស់"
+    (retry)="list.reload()"
+  />
+
+  @if (list.items().length > 0) {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ឈ្មោះអ្នកប្រើ</th>
+            <th>អ៊ីមែល</th>
+            <th>តួនាទី</th>
+            <th>ស្ថានភាព</th>
+            <th>ថ្ងៃបង្កើត</th>
+            <th><span class="sr-only">សកម្មភាព</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of list.items(); track user.id) {
+            <tr>
+              <td class="font-medium">
+                {{ user.userName }}
+                @if (user.id === me()?.id) {
+                  <span class="text-muted font-normal">(អ្នក)</span>
+                }
+              </td>
+              <td>{{ user.email ?? '—' }}</td>
+              <td>
+                <div class="flex flex-wrap gap-1">
+                  @for (r of user.roles; track r) {
+                    <span class="badge">{{ roleLabels[r] }}</span>
+                  }
+                </div>
+              </td>
+              <td>
+                <span class="badge" [class.badge-ok]="user.isActive">
+                  {{ user.isActive ? 'កំពុងប្រើ' : 'បានបិទ' }}
+                </span>
+              </td>
+              <td class="tabular-nums">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+              <td class="actions">
+                <button
+                  type="button"
+                  class="btn-icon"
+                  [attr.aria-label]="'កែ ' + user.userName"
+                  title="កែ"
+                  (click)="open(user)"
+                >
+                  <app-icon name="edit" [size]="18" />
+                </button>
+                @if (user.id !== me()?.id) {
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [attr.aria-label]="'កំណត់ពាក្យសម្ងាត់ថ្មីឱ្យ ' + user.userName"
+                    title="កំណត់ពាក្យសម្ងាត់ថ្មី"
+                    (click)="resetting.set(user)"
+                  >
+                    <app-icon name="key" [size]="18" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [attr.aria-label]="'លុប ' + user.userName"
+                    title="លុប"
+                    (click)="remove(user)"
+                  >
+                    <app-icon name="trash" [size]="18" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <app-pagination [list]="list" />
+</div>
+
+@if (formOpen()) {
+  <app-user-form
+    [user]="editing()"
+    [isMe]="editing()?.id === me()?.id"
+    (saved)="saved()"
+    (closed)="formOpen.set(false)"
+  />
+}
+@if (resetting(); as user) {
+  <app-reset-password [user]="user" (closed)="resetting.set(null)" />
+}

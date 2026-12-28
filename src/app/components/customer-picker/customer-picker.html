@@ -1,0 +1,95 @@
+<app-modal
+  size="sm"
+  [heading]="adding() ? 'អតិថិជនថ្មី' : 'ជ្រើសរើសអតិថិជន'"
+  [locked]="saving()"
+  (closed)="closed.emit()"
+>
+  @if (adding()) {
+    <form #form="ngForm" class="space-y-4 p-5" (ngSubmit)="form.valid && name().trim() && save()">
+      <div>
+        <label class="field-label" for="new-name">ឈ្មោះ</label>
+        <input
+          id="new-name"
+          name="name"
+          class="input"
+          required
+          maxlength="150"
+          autofocus
+          autocomplete="off"
+          [(ngModel)]="name"
+        />
+      </div>
+      <div>
+        <label class="field-label" for="new-tel">លេខទូរស័ព្ទ (មិនចាំបាច់)</label>
+        <input
+          id="new-tel"
+          name="tel"
+          type="tel"
+          class="input"
+          placeholder="012 345 678"
+          autocomplete="off"
+          [pattern]="telPattern"
+          [(ngModel)]="tel"
+          #telField="ngModel"
+        />
+        @if (telField.invalid && telField.touched) {
+          <p class="field-error">លេខទូរស័ព្ទត្រូវមាន 8 ដល់ 19 ខ្ទង់។</p>
+        }
+      </div>
+      @if (error()) {
+        <p class="alert-error" role="alert">{{ error() }}</p>
+      }
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn btn-outline"
+          [disabled]="saving()"
+          (click)="adding.set(false)"
+        >
+          ត្រឡប់ក្រោយ
+        </button>
+        <button class="btn btn-primary" [disabled]="form.invalid || !name().trim() || saving()">
+          រក្សាទុក ហើយជ្រើសរើស
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="space-y-3 p-5">
+      <input
+        type="search"
+        class="input"
+        placeholder="ស្វែងរកឈ្មោះ ឬលេខទូរស័ព្ទ"
+        aria-label="ស្វែងរកអតិថិជន"
+        autofocus
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event); list.searchLater()"
+      />
+      <app-list-state
+        [error]="list.error()"
+        [loading]="list.loading()"
+        [empty]="list.items().length === 0"
+        emptyText="រកមិនឃើញអតិថិជន"
+        (retry)="list.reload()"
+      />
+      @if (list.items().length > 0) {
+        <ul class="divide-line border-line divide-y overflow-hidden rounded-2xl border">
+          @for (customer of list.items(); track customer.id) {
+            <li>
+              <button
+                type="button"
+                class="hover:bg-canvas flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm"
+                (click)="picked.emit(customer)"
+              >
+                <span class="min-w-0 truncate">{{ customer.name }}</span>
+                <span class="text-muted tabular-nums">{{ customer.tel }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <button type="button" class="btn btn-outline w-full" (click)="startAdding()">
+        <app-icon name="plus" /> បន្ថែមអតិថិជនថ្មី
+      </button>
+    </div>
+  }
+</app-modal>
